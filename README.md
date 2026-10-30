@@ -19,7 +19,7 @@ An intelligent, production-ready Retrieval-Augmented Generation (RAG) system eng
 ```mermaid
 graph TD
     A[PDF Document] --> B[Ingestor: ingest.py]
-    B --> C[Semantic Chunks]
+    B -->|Sanitize & Token Chunk| C[Semantic Chunks]
     C --> D[Retriever: retriever.py]
     D --> E[FAISS Vector Store]
     E -.->|Save / Load Index| F[(Disk: .faiss + _chunks.json)]

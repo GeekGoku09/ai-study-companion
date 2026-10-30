@@ -56,8 +56,19 @@ class TestIngest(unittest.TestCase):
 
         refined_large = semantic_chunking(chunks, max_tokens=1000)
         self.assertEqual(len(refined_large), 2)
-        self.assertIn("Para 1", refined_large[0].content)
-        self.assertIn("Para 2", refined_large[0].content)
+        self.assertIn("Short paragraph 1.", refined_large[0].content)
+        self.assertIn("Short paragraph 2.", refined_large[0].content)
+
+    def test_semantic_chunking_oversized_paragraph(self):
+        # Test sub-chunking of paragraphs larger than max_tokens
+        chunks = [
+            DocumentChunk(content="This is a long sentence with lots of words repeating. " * 30, metadata={"page": 1}),
+        ]
+        refined = semantic_chunking(chunks, max_tokens=50)
+        self.assertGreater(len(refined), 1)
+        for r in refined:
+            self.assertEqual(r.metadata["page"], 1)
+            self.assertIn("sub_chunk", r.metadata)
 
     def test_semantic_chunking_preserves_oversized_paragraph(self):
         huge_text = "Detailed engineering concept explanation. " * 200

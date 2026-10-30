@@ -1,7 +1,7 @@
 import logging
 import os
 import re
-from typing import List
+from typing import List, Optional
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 import tiktoken

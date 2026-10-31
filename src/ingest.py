@@ -10,6 +10,11 @@ from .schemas import DocumentChunk
 logger = logging.getLogger(__name__)
 
 
+@functools.lru_cache(maxsize=4)
+def _get_encoding(encoding_name: str = "cl100k_base"):
+    """Cached accessor for tiktoken encoding to avoid repeated initialization overhead."""
+    return tiktoken.get_encoding(encoding_name)
+
 def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
     """
     Extracts text from a PDF and returns a list of DocumentChunks.

@@ -69,6 +69,7 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     """
     Refines chunks to ensure they are semantically coherent and within token limits.
     Groups small consecutive paragraphs from the same page if they fit in max_tokens.
+    If split_oversized is True, breaks down individual chunks that exceed max_tokens.
     """
     if not chunks:
         return []

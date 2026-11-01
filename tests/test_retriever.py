@@ -1,4 +1,7 @@
 import unittest
+import tempfile
+import os
+import numpy as np
 from unittest.mock import MagicMock, patch
 
 from src.retriever import Retriever

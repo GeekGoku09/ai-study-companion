@@ -11,6 +11,13 @@ class DocumentChunk(BaseModel):
 
 
 
+    @field_validator("content")
+    @classmethod
+    def content_not_empty(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Chunk content cannot be empty or blank")
+        return v
+
 class MCQ(BaseModel):
     """Represents a Multiple Choice Question."""
 

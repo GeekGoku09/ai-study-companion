@@ -8,6 +8,8 @@ logger = logging.getLogger(__name__)
 
 
 
+logger = logging.getLogger(__name__)
+
 class RevisionPlanner:
     """Generates structured 7-day revision plans from extracted topic lists."""
     def __init__(self, llm_service: LLMService):

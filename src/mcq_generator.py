@@ -8,6 +8,8 @@ logger = logging.getLogger(__name__)
 
 
 
+logger = logging.getLogger(__name__)
+
 class MCQGenerator:
     """Generates exam-style multiple choice questions grounded in document context."""
     def __init__(self, llm_service: LLMService):

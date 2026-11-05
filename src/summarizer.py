@@ -8,9 +8,13 @@ logger = logging.getLogger(__name__)
 
 
 
+logger = logging.getLogger(__name__)
+
 class Summarizer:
     """Generates grounded topic summaries from retrieved context chunks."""
     def __init__(self, llm_service: LLMService):
+        if not llm_service:
+            raise ValueError("LLMService is required for Summarizer")
         self.llm_service = llm_service
 
     def generate_summary(self, chunks: list[DocumentChunk]) -> SummaryResponse:

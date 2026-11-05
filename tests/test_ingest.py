@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from pypdf.errors import PdfReadError
 from src.ingest import extract_text_from_pdf, ingest_pdf, semantic_chunking
 from src.schemas import DocumentChunk
+from pypdf.errors import PdfReadError
 
 
 class TestIngest(unittest.TestCase):

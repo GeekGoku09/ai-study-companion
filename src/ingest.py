@@ -1,7 +1,8 @@
 import logging
 import os
 import re
-from typing import List
+import logging
+from typing import List, Optional
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 import tiktoken
@@ -58,7 +59,8 @@ def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
                 metadata={
                     "source": os.path.abspath(pdf_path),
                     "page": page_num + 1,
-                    "chunk_id": f"p{page_num+1}_c{i}"
+                    "chunk_id": f"p{page_num+1}_c{i}",
+                    "total_pages": total_pages
                 }
             ))
 

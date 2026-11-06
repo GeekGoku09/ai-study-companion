@@ -49,6 +49,14 @@ def count_tokens(text: str, model_name: str = "cl100k_base") -> int:
     return len(encoding.encode(text))
 
 
+def count_tokens(text: str, model: str = "gpt-4o-mini") -> int:
+    """Accurately counts the number of tokens in a text string using tiktoken."""
+    try:
+        encoding = tiktoken.encoding_for_model(model)
+    except KeyError:
+        encoding = tiktoken.get_encoding("cl100k_base")
+    return len(encoding.encode(text))
+
 def format_tokens(text: str) -> int:
     """Backward compatible token counting function."""
     return count_tokens(text)

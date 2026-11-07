@@ -27,6 +27,7 @@ class TestRetriever(unittest.TestCase):
 
         self.assertEqual(len(retriever.chunks), 1)
         mock_faiss.assert_called_once()
+        mock_normalize.assert_called_once()
 
     @patch("src.retriever.OpenAI")
     @patch("os.getenv")

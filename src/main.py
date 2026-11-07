@@ -144,6 +144,10 @@ def main(argv=None):
     except Exception as e:
         logger.error("Pipeline execution failed: %s", e)
         sys.exit(1)
+    except Exception as e:  # noqa: BLE001
+        sys.stderr.write(f"An unexpected error occurred: {e}\n")
+        sys.exit(1)
+
 
 
 if __name__ == "__main__":

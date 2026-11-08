@@ -68,6 +68,7 @@ class RevisionDay(BaseModel):
 
 
 
+
 class RevisionPlan(BaseModel):
     """Represents a 7-day revision plan."""
 

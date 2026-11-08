@@ -50,7 +50,10 @@ class LLMService:
             ],
             response_format=response_model,
         )
-        return response.choices[0].message.parsed
+        parsed = response.choices[0].message.parsed
+        if parsed is None:
+            raise RuntimeError("Failed to parse structured LLM response.")
+        return parsed
 
     def get_summarization_prompt(self, context: str) -> Tuple[str, str]:
         system = (

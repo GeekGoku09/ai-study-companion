@@ -132,7 +132,62 @@ def run_pipeline(args) -> str:
     return formatted_output
 
 
-def main():
+
+def create_parser() -> argparse.ArgumentParser:
+    """Builds and returns the CLI argument parser."""
+    parser = argparse.ArgumentParser(
+        prog="ai-study-companion",
+        description="AI Study Companion - Production RAG System for Engineering Materials",
+    )
+    parser.add_argument(
+        "--pdf",
+        type=str,
+        required=True,
+        help="Path to the engineering PDF file",
+    )
+    parser.add_argument(
+        "--mode",
+        type=str,
+        choices=["summary", "mcq", "plan"],
+        required=True,
+        help="Operation mode: summary, mcq, or plan",
+    )
+    parser.add_argument(
+        "--num-mcq",
+        type=int,
+        default=5,
+        help="Number of MCQs to generate (for mcq mode, default: 5)",
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default=None,
+        help="Optional file path to save the generated output",
+    )
+    parser.add_argument(
+        "--format",
+        type=str,
+        choices=["markdown", "json"],
+        default="markdown",
+        help="Output format: markdown (default) or json",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="gpt-4o-mini",
+        help="OpenAI chat completion model name (default: gpt-4o-mini)",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=60.0,
+        help="API request timeout in seconds (default: 60.0)",
+    )
+    return parser
+
+
+def run_pipeline(args: argparse.Namespace) -> int:
+    """Executes the AI study companion RAG pipeline according to parsed arguments."""
     load_dotenv()
     args = parse_arguments()
 

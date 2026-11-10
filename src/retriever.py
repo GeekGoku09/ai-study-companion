@@ -9,6 +9,13 @@ from .schemas import DocumentChunk
 logger = logging.getLogger(__name__)
 
 
+import faiss
+import numpy as np
+from openai import OpenAI
+
+from .schemas import DocumentChunk
+
+
 class Retriever:
     """
     Handles embedding generation, vector indexing with FAISS, and similarity search.

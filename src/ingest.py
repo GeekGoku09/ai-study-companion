@@ -93,10 +93,12 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
         curr_page = current_metadata.get("page")
         if (current_tokens + tokens_new > max_tokens) or (chunk_page != curr_page):
             if current_parts:
-                refined_chunks.append(DocumentChunk(
-                    content="\n\n".join(current_parts).strip(),
-                    metadata=current_metadata
-                ))
+                refined_chunks.append(
+                    DocumentChunk(
+                        content="\n\n".join(current_parts).strip(),
+                        metadata=current_metadata,
+                    )
+                )
             current_parts = [chunk.content]
             current_tokens = tokens_new
             current_metadata = chunk.metadata

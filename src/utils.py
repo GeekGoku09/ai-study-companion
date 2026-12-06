@@ -1,9 +1,7 @@
 import json
+import logging
 import os
 from typing import Any, Optional
-import tiktoken
-
-
 import tiktoken
 
 logger = logging.getLogger(__name__)
@@ -14,8 +12,8 @@ def check_file_exists(filepath: str) -> bool:
     return os.path.exists(filepath) and os.path.isfile(filepath)
 
 
-def count_tokens(text: str, model_or_encoding: str = "cl100k_base") -> int:
-    """Accurately counts tokens for a text using tiktoken with fallback."""
+def count_tokens(text: str, model_or_encoding: str = "gpt-4o-mini") -> int:
+    """Count tokens for a model or encoding, with a safe fallback."""
     if not text:
         return 0
     try:
@@ -24,38 +22,14 @@ def count_tokens(text: str, model_or_encoding: str = "cl100k_base") -> int:
         else:
             encoding = tiktoken.get_encoding(model_or_encoding)
         return len(encoding.encode(text))
-    except (KeyError, ValueError, TypeError) as e:
-        logger.debug("Failed to encode using %s: %s; falling back to cl100k_base", model_or_encoding, e)
+    except (KeyError, ValueError, TypeError) as error:
+        logger.debug("Failed to encode using %s: %s; falling back to cl100k_base", model_or_encoding, error)
         try:
             encoding = tiktoken.get_encoding("cl100k_base")
             return len(encoding.encode(text))
-        except (KeyError, ValueError, TypeError) as fallback_e:
-            logger.debug("cl100k_base encoding fallback failed: %s; falling back to split", fallback_e)
+        except (KeyError, ValueError, TypeError) as fallback_error:
+            logger.debug("cl100k_base encoding fallback failed: %s; falling back to split", fallback_error)
             return max(1, len(text.split()))
-
-
-
-def count_tokens(text: str, model_name: str = "cl100k_base") -> int:
-    """
-    Accurately counts the number of tokens in a given text using tiktoken.
-    Falls back gracefully to standard cl100k_base encoding if specific model not found.
-    """
-    if not text:
-        return 0
-    try:
-        encoding = tiktoken.encoding_for_model(model_name)
-    except KeyError:
-        encoding = tiktoken.get_encoding("cl100k_base")
-    return len(encoding.encode(text))
-
-
-def count_tokens(text: str, model: str = "gpt-4o-mini") -> int:
-    """Accurately counts the number of tokens in a text string using tiktoken."""
-    try:
-        encoding = tiktoken.encoding_for_model(model)
-    except KeyError:
-        encoding = tiktoken.get_encoding("cl100k_base")
-    return len(encoding.encode(text))
 
 def format_tokens(text: str) -> int:
     """Backward compatible token counting function."""

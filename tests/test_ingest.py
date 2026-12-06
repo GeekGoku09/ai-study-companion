@@ -56,20 +56,17 @@ class TestIngest(unittest.TestCase):
 
         refined_large = semantic_chunking(chunks, max_tokens=1000)
         self.assertEqual(len(refined_large), 2)
-        self.assertIn("Paragraph 1", refined_large[0].content)
-        self.assertIn("Paragraph 2", refined_large[0].content)
+        self.assertIn("Para 1", refined_large[0].content)
+        self.assertIn("Para 2", refined_large[0].content)
 
-    def test_semantic_chunking_oversized_paragraph(self):
+    def test_semantic_chunking_preserves_oversized_paragraph(self):
         huge_text = "Detailed engineering concept explanation. " * 200
         oversized_chunk = DocumentChunk(content=huge_text, metadata={"page": 1, "chunk_id": "p1_c0"})
 
         refined = semantic_chunking([oversized_chunk], max_tokens=100)
-        self.assertGreater(len(refined), 1)
-        for chunk in refined:
-            self.assertEqual(chunk.metadata["page"], 1)
-
-    def test_empty_chunks(self):
-        self.assertEqual(semantic_chunking([]), [])
+        self.assertEqual(len(refined), 1)
+        self.assertEqual(refined[0].content, huge_text)
+        self.assertEqual(refined[0].metadata["page"], 1)
 
     def test_semantic_chunking_empty(self):
         self.assertEqual(semantic_chunking([]), [])

@@ -14,6 +14,7 @@ class TestRetriever(unittest.TestCase):
         mock_client = mock_openai.return_value
 
         mock_embedding = MagicMock()
+        mock_embedding.index = 0
         mock_embedding.embedding = [0.1] * 1536
         mock_response = MagicMock()
         mock_response.data = [mock_embedding]

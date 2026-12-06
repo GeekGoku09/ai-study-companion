@@ -22,11 +22,12 @@ graph TD
     B --> C[Semantic Chunks]
     C --> D[Retriever: retriever.py]
     D --> E[FAISS Vector Store]
+    E -.->|Save / Load Index| F[(Disk: .faiss + _chunks.json)]
     
-    F[User CLI: main.py] --> G{Select Mode}
-    G -->|summary| H[Summarizer: summarizer.py]
-    G -->|mcq| I[MCQ Generator: mcq_generator.py]
-    G -->|plan| J[Revision Planner: planner.py]
+    G[CLI: main.py] --> H{Select Mode}
+    H -->|summary| I[Summarizer: summarizer.py]
+    H -->|mcq| J[MCQ Generator: mcq_generator.py]
+    H -->|plan| K[Revision Planner: planner.py]
     
     H & I & J --> K[LLM Service: llm.py]
     K --> L[OpenAI Structured Completion]

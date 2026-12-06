@@ -81,6 +81,9 @@ class Retriever:
         self.index.add(embeddings_np)
         logger.info("Successfully indexed %d chunks (dimension=%d)", len(self.chunks), self.dimension)
 
+        for chunk, emb in zip(self.chunks, embeddings):
+            chunk.embedding = emb
+
     def retrieve(self, query: str, k: int = 5) -> List[DocumentChunk]:
         """
         Retrieves top-k most relevant chunks for a given query.

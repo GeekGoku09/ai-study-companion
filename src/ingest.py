@@ -1,3 +1,4 @@
+import functools
 import logging
 import os
 import re
@@ -9,6 +10,11 @@ from .schemas import DocumentChunk
 
 logger = logging.getLogger(__name__)
 
+
+@functools.lru_cache(maxsize=4)
+def _get_encoding(encoding_name: str = "cl100k_base"):
+    """Cached accessor for tiktoken encoding to avoid repeated initialization overhead."""
+    return tiktoken.get_encoding(encoding_name)
 
 def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
     """
@@ -78,7 +84,7 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     if max_tokens < 1:
         raise ValueError("max_tokens must be at least 1")
 
-    encoding = tiktoken.get_encoding("cl100k_base")
+    encoding = _get_encoding()
     refined_chunks: List[DocumentChunk] = []
 
     expanded_chunks: List[DocumentChunk] = []

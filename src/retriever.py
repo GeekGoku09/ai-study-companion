@@ -5,6 +5,7 @@ import numpy as np
 from openai import OpenAI
 from typing import List, Optional
 
+from .exceptions import VectorIndexError
 from .schemas import DocumentChunk
 
 logger = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ class Retriever:
         if not chunks:
             logger.warning("No chunks provided to build_index. Index will remain empty.")
             self.chunks = []
-            self.index = faiss.IndexFlatL2(self.dimension)
+            self.index = faiss.IndexFlatIP(self.dimension)
             return
 
         self.chunks = list(chunks)
@@ -83,8 +84,11 @@ class Retriever:
         Retrieves top-k most relevant chunks for a given query.
         Returns empty list if index is not built or empty.
         """
+        if not query.strip():
+            return []
+
         if self.index is None:
-            raise ValueError("Index has not been built. Call build_index first.")
+            raise VectorIndexError("Index has not been built. Call build_index first.")
 
         if not self.chunks or self.index.ntotal == 0:
             return []
@@ -108,7 +112,7 @@ class Retriever:
     def save_index(self, index_path: str) -> None:
         """Persists the FAISS index to disk."""
         if self.index is None:
-            raise ValueError("No index to save.")
+            raise VectorIndexError("No index to save.")
         dir_path = os.path.dirname(index_path)
         if dir_path:
             os.makedirs(dir_path, exist_ok=True)

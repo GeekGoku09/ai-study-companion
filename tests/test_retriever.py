@@ -7,9 +7,10 @@ from src.schemas import DocumentChunk
 
 class TestRetriever(unittest.TestCase):
     @patch("src.retriever.OpenAI")
-    @patch("src.retriever.faiss.IndexFlatL2")
+    @patch("src.retriever.faiss.IndexFlatIP")
+    @patch("src.retriever.faiss.normalize_L2")
     @patch("os.getenv")
-    def test_build_index(self, mock_getenv, mock_faiss, mock_openai):
+    def test_build_index(self, mock_getenv, mock_normalize, mock_faiss, mock_openai):
         mock_getenv.return_value = "fake-key"
         mock_client = mock_openai.return_value
 

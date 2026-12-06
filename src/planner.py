@@ -2,7 +2,6 @@ import logging
 from typing import List
 from .schemas import RevisionPlan
 from .llm import LLMService
-from .schemas import RevisionPlan
 
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,6 @@ import logging
 from typing import List
 from .schemas import DocumentChunk, MCQList
 from .llm import LLMService
-from .schemas import DocumentChunk, MCQList
 
 
 logger = logging.getLogger(__name__)

@@ -2,6 +2,7 @@ import faiss
 import json
 import logging
 import os
+from collections import OrderedDict
 import numpy as np
 from openai import OpenAI
 from typing import List, Optional
@@ -23,6 +24,7 @@ class Retriever:
         batch_size: int = 100,
         dimension: int = 1536,
         timeout: float = 30.0,
+        query_cache_size: int = 128,
     ):
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         if not self.api_key:
@@ -34,6 +36,8 @@ class Retriever:
         self.index: Optional[faiss.Index] = None
         self.chunks: List[DocumentChunk] = []
         self.dimension = dimension
+        self.query_cache_size = max(0, query_cache_size)
+        self._query_cache: OrderedDict[tuple[str, str], np.ndarray] = OrderedDict()
 
     def _get_embeddings(self, texts: List[str]) -> List[List[float]]:
         """
@@ -55,6 +59,27 @@ class Retriever:
             all_embeddings.extend(batch_embeddings)
 
         return all_embeddings
+
+    def _get_query_embedding(self, query: str) -> np.ndarray:
+        """Return a normalized query vector, keeping only a bounded LRU cache."""
+        cache_key = (self.model, query)
+        cached = self._query_cache.get(cache_key)
+        if cached is not None:
+            self._query_cache.move_to_end(cache_key)
+            return cached
+
+        embeddings = self._get_embeddings([query])
+        if not embeddings:
+            raise VectorIndexError("The embedding service returned no vector for the query.")
+
+        vector = np.asarray([embeddings[0]], dtype=np.float32)
+        faiss.normalize_L2(vector)
+        if self.query_cache_size:
+            self._query_cache[cache_key] = vector
+            self._query_cache.move_to_end(cache_key)
+            while len(self._query_cache) > self.query_cache_size:
+                self._query_cache.popitem(last=False)
+        return vector
 
     def build_index(self, chunks: List[DocumentChunk]) -> None:
         """Builds a FAISS index from the provided document chunks."""
@@ -97,9 +122,7 @@ class Retriever:
         # Bound k to available chunks
         k_actual = min(max(1, k), len(self.chunks))
 
-        query_embedding = self._get_embeddings([query])[0]
-        query_embedding_np = np.asarray([query_embedding], dtype=np.float32)
-        faiss.normalize_L2(query_embedding_np)
+        query_embedding_np = self._get_query_embedding(query)
 
         distances, indices = self.index.search(query_embedding_np, k_actual)
 

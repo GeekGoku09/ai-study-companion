@@ -6,6 +6,10 @@ from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
+from openai import APIConnectionError, OpenAI, RateLimitError
+from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 

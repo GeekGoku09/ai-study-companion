@@ -2,6 +2,8 @@ import logging
 from typing import List
 from .schemas import RevisionPlan
 from .llm import LLMService
+from .schemas import RevisionPlan
+
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +13,7 @@ class RevisionPlanner:
     def __init__(self, llm_service: LLMService):
         self.llm_service = llm_service
 
-    def generate_plan(self, topics: List[str]) -> RevisionPlan:
+    def generate_plan(self, topics: list[str]) -> RevisionPlan:
         """Generates a 7-day revision plan based on a list of topics."""
         # Filter out empty topic strings
         valid_topics = [t.strip() for t in topics if t and t.strip()]
@@ -24,7 +26,7 @@ class RevisionPlanner:
         revision_plan = self.llm_service.call_structured(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
-            response_model=RevisionPlan
+            response_model=RevisionPlan,
         )
 
         return revision_plan

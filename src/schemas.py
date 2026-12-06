@@ -4,15 +4,18 @@ from pydantic import BaseModel, Field, model_validator
 
 class DocumentChunk(BaseModel):
     """Represents a chunk of text from a document."""
+
     content: str
     metadata: dict = Field(default_factory=dict)
-    embedding: Optional[List[float]] = None
+    embedding: list[float] | None = None
+
 
 
 class MCQ(BaseModel):
     """Represents a Multiple Choice Question."""
+
     question: str
-    options: List[str] = Field(..., min_length=4, max_length=4)
+    options: list[str] = Field(..., min_length=4, max_length=4)
     correct_answer: str
     explanation: str
 
@@ -37,18 +40,23 @@ class MCQ(BaseModel):
 
 class MCQList(BaseModel):
     """Represents a list of Multiple Choice Questions."""
-    questions: List[MCQ]
+
+    questions: list[MCQ]
+
 
 
 class TopicSummary(BaseModel):
     """Represents a summary for a specific topic."""
+
     topic: str
     summary: str
 
 
 class SummaryResponse(BaseModel):
     """Represents the complete summarization output."""
-    topics: List[TopicSummary]
+
+    topics: list[TopicSummary]
+
 
 
 class RevisionDay(BaseModel):
@@ -59,6 +67,8 @@ class RevisionDay(BaseModel):
     estimated_time_hours: float = Field(..., ge=0.1, le=24.0, description="Estimated study time in hours")
 
 
+
 class RevisionPlan(BaseModel):
     """Represents a 7-day revision plan."""
-    plan: List[RevisionDay]
+
+    plan: list[RevisionDay]

@@ -2,6 +2,7 @@ import argparse
 import logging
 import os
 import sys
+
 from dotenv import load_dotenv
 
 from .ingest import ingest_pdf

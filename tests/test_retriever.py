@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
+
 from src.retriever import Retriever
 from src.schemas import DocumentChunk
 

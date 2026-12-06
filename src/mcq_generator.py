@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 class MCQGenerator:
     """Generates exam-style multiple choice questions grounded in document context."""
     def __init__(self, llm_service: LLMService):
+        if not llm_service:
+            raise ValueError("LLMService is required for MCQGenerator")
         self.llm_service = llm_service
 
     def generate_mcqs(self, chunks: list[DocumentChunk], num_questions: int = 5) -> MCQList:

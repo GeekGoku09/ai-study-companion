@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 class RevisionPlanner:
     """Generates structured 7-day revision plans from extracted topic lists."""
     def __init__(self, llm_service: LLMService):
+        if not llm_service:
+            raise ValueError("LLMService is required for RevisionPlanner")
         self.llm_service = llm_service
 
     def generate_plan(self, topics: list[str]) -> RevisionPlan:

@@ -34,6 +34,7 @@ def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
 
     chunks: List[DocumentChunk] = []
 
+    total_pages = len(reader.pages)
     for page_num, page in enumerate(reader.pages):
         try:
             text = page.extract_text()
@@ -58,7 +59,8 @@ def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
                 metadata={
                     "source": os.path.abspath(pdf_path),
                     "page": page_num + 1,
-                    "chunk_id": f"p{page_num+1}_c{i}"
+                    "chunk_id": f"p{page_num+1}_c{i}",
+                    "total_pages": total_pages
                 }
             ))
 

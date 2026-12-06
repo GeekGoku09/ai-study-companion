@@ -1,3 +1,4 @@
+import functools
 import logging
 import os
 import re
@@ -83,7 +84,7 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     if max_tokens < 1:
         raise ValueError("max_tokens must be at least 1")
 
-    encoding = tiktoken.get_encoding("cl100k_base")
+    encoding = _get_encoding()
     refined_chunks: List[DocumentChunk] = []
 
     expanded_chunks: List[DocumentChunk] = []

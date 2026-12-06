@@ -1,27 +1,13 @@
-import os
-import logging
-from typing import List, Optional
 import faiss
+import logging
+import os
 import numpy as np
 from openai import OpenAI
+from typing import List, Optional
+
 from .schemas import DocumentChunk
 
 logger = logging.getLogger(__name__)
-
-
-import faiss
-import numpy as np
-from openai import OpenAI
-
-from .schemas import DocumentChunk
-
-
-import faiss
-import numpy as np
-from openai import OpenAI
-
-from .schemas import DocumentChunk
-
 
 class Retriever:
     """
@@ -84,7 +70,8 @@ class Retriever:
         embeddings_np = np.asarray(embeddings, dtype=np.float32)
         self.dimension = embeddings_np.shape[1]
 
-        self.index = faiss.IndexFlatL2(self.dimension)
+        faiss.normalize_L2(embeddings_np)
+        self.index = faiss.IndexFlatIP(self.dimension)
         self.index.add(embeddings_np)
         logger.info("Successfully indexed %d chunks (dimension=%d)", len(self.chunks), self.dimension)
 
@@ -107,6 +94,7 @@ class Retriever:
 
         query_embedding = self._get_embeddings([query])[0]
         query_embedding_np = np.asarray([query_embedding], dtype=np.float32)
+        faiss.normalize_L2(query_embedding_np)
 
         distances, indices = self.index.search(query_embedding_np, k_actual)
 

@@ -6,7 +6,7 @@ In the spirit of transparency, this document outlines the usage of AI in the dev
 The following files were generated, expanded, and production-hardened with AI assistance (Jules):
 - `src/main.py`: Orchestration logic and CLI arguments for mode selection, model, timeout, output format, and output file.
 - `src/ingest.py`: PDF validation, error handling, token-aware sub-chunking with overlap.
-- `src/retriever.py`: FAISS vector index management, embedding batching, and index persistence. Loading an index requires the caller to provide its document chunks.
+- `src/retriever.py`: FAISS vector index management, embedding batching, and index persistence. Saved directories include chunk metadata for loading without a PDF.
 - `src/llm.py`: Centralized LLM interface with structured Pydantic parsing and refusal handling.
 - `src/schemas.py`: Data models and field validation (e.g., MCQ answer normalization).
 - `src/exceptions.py`: Custom domain exception hierarchy.
@@ -21,7 +21,7 @@ The following aspects represent the core architectural decisions and human-guide
 - **System Architecture**: Multi-module design separating ingestion, vector storage, generation, and CLI interface.
 - **Structured Outputs**: Using Pydantic schemas with strict typing to eliminate hallucinated JSON formatting errors.
 - **RAG Grounding**: Strict prompt constraints grounding all generation in retrieved chunks to prevent factual drift.
-- **Index Persistence**: Saving and loading FAISS index files; the caller supplies document chunks when loading.
+- **Index Persistence**: Saving and loading FAISS indexes together with their chunk metadata.
 
 ## Summary
 AI was used to assist with implementation, documentation, and review of the repository.

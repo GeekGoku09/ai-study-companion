@@ -22,7 +22,7 @@ graph TD
     B -->|Token-aware Sub-chunking| C[Semantic Chunks]
     C --> D[Retriever: retriever.py]
     D --> E[FAISS Vector Store]
-    E -.->|Save / Load FAISS Index| F[(Disk: .faiss file)]
+    E -.->|Save / Load Index + Chunks| F[(Disk: FAISS + chunks.json)]
     
     G[CLI: main.py] --> H{Select Mode}
     H -->|summary| I[Summarizer: summarizer.py]
@@ -77,17 +77,29 @@ python3 -m src.main --pdf path/to/notes.pdf --mode mcq --num-mcq 10 --format mar
 python3 -m src.main --pdf path/to/notes.pdf --mode plan --format json --output revision_schedule.json
 ```
 
+### Reuse a Saved Index
+```bash
+# Build an index and save it with its chunk metadata
+python3 -m src.main --pdf path/to/notes.pdf --mode summary --save-index data/study-index
+
+# Generate another study aid without re-reading the PDF or re-embedding its chunks
+python3 -m src.main --load-index data/study-index --mode mcq --num-mcq 10
+```
+
 ### CLI Options
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `--pdf` | string | *required* | Path to the source engineering PDF file |
+| `--pdf` | string | required unless `--load-index` is used | Path to the source engineering PDF file |
 | `--mode` | string | *required* | Operation mode: `summary`, `mcq`, or `plan` |
 | `--num-mcq` | int | `5` | Number of practice questions (for `mcq` mode) |
 | `--format` | string | `markdown` | Output format: `markdown` or `json` |
 | `--output` | string | `None` | Optional path to write output to disk |
 | `--model` | string | `gpt-4o-mini` | OpenAI chat completion model name |
 | `--timeout` | float | `60.0` | API request timeout in seconds |
+| `--save-index` | string | `None` | Save the FAISS index and chunk metadata at this path |
+| `--load-index` | string | `None` | Load a saved index and its chunk metadata instead of reading a PDF |
+| `--verbose` | flag | `False` | Enable detailed debug logging |
 
 ---
 

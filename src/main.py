@@ -132,9 +132,11 @@ def run_pipeline(args) -> str:
     return formatted_output
 
 
-def main():
+
+def main(argv=None):
+    """Load configuration, parse CLI arguments, and run the pipeline."""
     load_dotenv()
-    args = parse_arguments()
+    args = parse_arguments(argv)
 
     try:
         output = run_pipeline(args)

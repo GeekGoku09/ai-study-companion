@@ -16,6 +16,13 @@ from openai import OpenAI
 from .schemas import DocumentChunk
 
 
+import faiss
+import numpy as np
+from openai import OpenAI
+
+from .schemas import DocumentChunk
+
+
 class Retriever:
     """
     Handles embedding generation, vector indexing with FAISS, and similarity search.

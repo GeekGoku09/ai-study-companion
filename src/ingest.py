@@ -1,8 +1,7 @@
 import logging
 import os
 import re
-import logging
-from typing import List, Optional
+from typing import List
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 import tiktoken
@@ -35,6 +34,7 @@ def extract_text_from_pdf(pdf_path: str) -> List[DocumentChunk]:
 
     chunks: List[DocumentChunk] = []
 
+    total_pages = len(reader.pages)
     for page_num, page in enumerate(reader.pages):
         try:
             text = page.extract_text()

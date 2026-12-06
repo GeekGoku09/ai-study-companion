@@ -8,8 +8,6 @@ logger = logging.getLogger(__name__)
 
 
 
-logger = logging.getLogger(__name__)
-
 class Summarizer:
     """Generates grounded topic summaries from retrieved context chunks."""
     def __init__(self, llm_service: LLMService):

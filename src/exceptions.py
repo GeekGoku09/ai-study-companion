@@ -8,7 +8,7 @@ class DocumentProcessingError(StudyCompanionError):
     """Raised when an error occurs during document ingestion or parsing."""
     pass
 
-class VectorIndexError(StudyCompanionError):
+class VectorIndexError(StudyCompanionError, ValueError):
     """Raised when an error occurs in building, querying, or saving/loading vector indexes."""
     pass
 

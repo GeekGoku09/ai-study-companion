@@ -1,7 +1,7 @@
 import logging
 import os
 import re
-from typing import List, Optional
+from typing import List
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 import tiktoken
@@ -71,13 +71,80 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     """
     Refines chunks to ensure they are semantically coherent and within token limits.
     Groups small consecutive paragraphs from the same page if they fit in max_tokens.
-    Individual input chunks larger than max_tokens are preserved as single chunks.
+    Oversized input chunks are split into token-bounded, overlapping sub-chunks.
     """
     if not chunks:
         return []
+    if max_tokens < 1:
+        raise ValueError("max_tokens must be at least 1")
 
     encoding = tiktoken.get_encoding("cl100k_base")
     refined_chunks: List[DocumentChunk] = []
+
+    expanded_chunks: List[DocumentChunk] = []
+    for chunk in chunks:
+        token_count = len(encoding.encode(chunk.content))
+        if token_count <= max_tokens:
+            expanded_chunks.append(chunk)
+            continue
+
+        pieces = [match.group(0) for match in re.finditer(r"\S+\s*", chunk.content)]
+        if not pieces:
+            pieces = [chunk.content]
+
+        # Split pathological single tokens/words at character boundaries while
+        # retaining the original text in order.
+        safe_pieces: List[str] = []
+        for piece in pieces:
+            if len(encoding.encode(piece)) <= max_tokens:
+                safe_pieces.append(piece)
+                continue
+            remaining = piece
+            while remaining:
+                low, high = 1, len(remaining)
+                best = 0
+                while low <= high:
+                    mid = (low + high) // 2
+                    if len(encoding.encode(remaining[:mid])) <= max_tokens:
+                        best = mid
+                        low = mid + 1
+                    else:
+                        high = mid - 1
+                if best == 0:
+                    best = 1
+                safe_pieces.append(remaining[:best])
+                remaining = remaining[best:]
+
+        overlap_budget = min(50, max_tokens // 10)
+        groups: List[str] = []
+        current: List[str] = []
+        current_tokens = 0
+        for piece in safe_pieces:
+            piece_tokens = len(encoding.encode(piece))
+            if current and current_tokens + piece_tokens > max_tokens:
+                groups.append("".join(current).strip())
+                overlap: List[str] = []
+                overlap_tokens = 0
+                if overlap_budget:
+                    for previous in reversed(current):
+                        previous_tokens = len(encoding.encode(previous))
+                        if overlap_tokens + previous_tokens > overlap_budget:
+                            break
+                        overlap.insert(0, previous)
+                        overlap_tokens += previous_tokens
+                while overlap and overlap_tokens + piece_tokens > max_tokens:
+                    overlap_tokens -= len(encoding.encode(overlap.pop(0)))
+                current = overlap
+                current_tokens = overlap_tokens
+            current.append(piece)
+            current_tokens += piece_tokens
+        if current:
+            groups.append("".join(current).strip())
+
+        for index, group in enumerate(groups, start=1):
+            expanded_chunks.append(
+                DocumentChunk(content=group, metadata={**chunk.metadata, "sub_chunk": index})
+            )
 
     # Optimization (⚡ Bolt):
     # Maintain running token count and buffer paragraph contents in a list.
@@ -87,14 +154,19 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     current_tokens: int = 0
     current_metadata = chunks[0].metadata
 
-    for chunk in chunks:
+    for chunk in expanded_chunks:
         tokens_new = len(encoding.encode(chunk.content))
 
         # If adding the next paragraph exceeds max_tokens or we are on a new page,
         # save the current chunk and start a new one
         chunk_page = chunk.metadata.get("page")
         curr_page = current_metadata.get("page")
-        if (current_tokens + tokens_new > max_tokens) or (chunk_page != curr_page):
+        if (
+            current_tokens + tokens_new > max_tokens
+            or chunk_page != curr_page
+            or "sub_chunk" in chunk.metadata
+            or "sub_chunk" in current_metadata
+        ):
             if current_parts:
                 refined_chunks.append(
                     DocumentChunk(

@@ -1,4 +1,5 @@
 import unittest
+import tiktoken
 from unittest.mock import MagicMock, patch
 from pypdf.errors import PdfReadError
 from src.ingest import extract_text_from_pdf, ingest_pdf, semantic_chunking
@@ -56,8 +57,8 @@ class TestIngest(unittest.TestCase):
 
         refined_large = semantic_chunking(chunks, max_tokens=1000)
         self.assertEqual(len(refined_large), 2)
-        self.assertIn("Short paragraph 1.", refined_large[0].content)
-        self.assertIn("Short paragraph 2.", refined_large[0].content)
+        self.assertIn("Para 1", refined_large[0].content)
+        self.assertIn("Para 2", refined_large[0].content)
 
     def test_semantic_chunking_oversized_paragraph(self):
         # Test sub-chunking of paragraphs larger than max_tokens
@@ -70,14 +71,17 @@ class TestIngest(unittest.TestCase):
             self.assertEqual(r.metadata["page"], 1)
             self.assertIn("sub_chunk", r.metadata)
 
-    def test_semantic_chunking_preserves_oversized_paragraph(self):
+    def test_semantic_chunking_splits_oversized_paragraph(self):
         huge_text = "Detailed engineering concept explanation. " * 200
         oversized_chunk = DocumentChunk(content=huge_text, metadata={"page": 1, "chunk_id": "p1_c0"})
 
         refined = semantic_chunking([oversized_chunk], max_tokens=100)
-        self.assertEqual(len(refined), 1)
-        self.assertEqual(refined[0].content, huge_text)
-        self.assertEqual(refined[0].metadata["page"], 1)
+        self.assertGreater(len(refined), 1)
+        encoding = tiktoken.get_encoding("cl100k_base")
+        for index, chunk in enumerate(refined, start=1):
+            self.assertEqual(chunk.metadata["page"], 1)
+            self.assertEqual(chunk.metadata["sub_chunk"], index)
+            self.assertLessEqual(len(encoding.encode(chunk.content)), 100)
 
     def test_semantic_chunking_empty(self):
         self.assertEqual(semantic_chunking([]), [])

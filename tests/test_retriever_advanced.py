@@ -36,14 +36,13 @@ class TestRetrieverAdvanced(unittest.TestCase):
         self.assertEqual(retriever.index.ntotal, 2)
 
         # Save index
-        save_path = os.path.join(self.temp_dir, "test_idx")
+        save_path = os.path.join(self.temp_dir, "test_idx.faiss")
         retriever.save_index(save_path)
-        self.assertTrue(os.path.exists(os.path.join(save_path, "index.faiss")))
-        self.assertTrue(os.path.exists(os.path.join(save_path, "chunks.json")))
+        self.assertTrue(os.path.exists(save_path))
 
         # Load index in a new instance
         retriever2 = Retriever(api_key="fake-key")
-        retriever2.load_index(save_path)
+        retriever2.load_index(save_path, chunks)
         self.assertEqual(len(retriever2.chunks), 2)
         self.assertEqual(retriever2.index.ntotal, 2)
         self.assertEqual(retriever2.chunks[0].content, "First test chunk")

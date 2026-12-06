@@ -2,8 +2,7 @@ import unittest
 import tempfile
 import os
 import json
-from unittest.mock import patch, MagicMock
-from src.main import format_summary_markdown, format_mcq_markdown, format_plan_markdown, write_output_file
+from src.utils import export_to_json, export_to_markdown, write_output_file
 from src.schemas import SummaryResponse, TopicSummary, MCQList, MCQ, RevisionPlan, RevisionDay
 
 class TestMainCLIUtilities(unittest.TestCase):
@@ -11,8 +10,8 @@ class TestMainCLIUtilities(unittest.TestCase):
         summary = SummaryResponse(topics=[
             TopicSummary(topic="Operating Systems", summary="Manages hardware and software resources.")
         ])
-        md = format_summary_markdown(summary)
-        self.assertIn("# Topic-Wise Summary", md)
+        md = export_to_markdown(summary)
+        self.assertIn("# Topic-Wise Study Summary", md)
         self.assertIn("## Operating Systems", md)
 
     def test_format_mcq_markdown(self):
@@ -24,9 +23,9 @@ class TestMainCLIUtilities(unittest.TestCase):
                 explanation="Standard OS definition."
             )
         ])
-        md = format_mcq_markdown(mcqs)
-        self.assertIn("# Exam Practice MCQs", md)
-        self.assertIn("Q1: What is a process?", md)
+        md = export_to_markdown(mcqs)
+        self.assertIn("# Exam Practice Questions (MCQs)", md)
+        self.assertIn("### Q1: What is a process?", md)
         lines = [line.strip() for line in md.splitlines()]
         self.assertTrue(any(line.startswith("- **A)** Program in execution") for line in lines))
 
@@ -34,22 +33,22 @@ class TestMainCLIUtilities(unittest.TestCase):
         plan = RevisionPlan(plan=[
             RevisionDay(day=1, topics=["Math"], activities=["Practice integration"], estimated_time_hours=2.0)
         ])
-        md = format_plan_markdown(plan)
-        self.assertIn("# 7-Day Study Revision Plan", md)
+        md = export_to_markdown(plan)
+        self.assertIn("# 7-Day Revision Plan", md)
         self.assertIn("## Day 1", md)
 
     def test_write_output_file_json_and_md(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             json_path = os.path.join(tmpdir, "out.json")
             data = {"key": "value"}
-            write_output_file(json_path, data, "# Markdown")
+            write_output_file(export_to_json(data), json_path)
             self.assertTrue(os.path.exists(json_path))
             with open(json_path, "r") as f:
                 loaded = json.load(f)
             self.assertEqual(loaded, data)
 
             md_path = os.path.join(tmpdir, "out.md")
-            write_output_file(md_path, data, "# Markdown Title")
+            write_output_file("# Markdown Title", md_path)
             self.assertTrue(os.path.exists(md_path))
             with open(md_path, "r") as f:
                 content = f.read()

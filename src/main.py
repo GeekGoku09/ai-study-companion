@@ -25,8 +25,8 @@ def parse_arguments(args=None):
     parser.add_argument(
         "--pdf",
         type=str,
-        required=True,
-        help="Path to the engineering PDF file",
+        required=False,
+        help="Path to the engineering PDF file (not required when --load-index is used)",
     )
     parser.add_argument(
         "--mode",
@@ -66,6 +66,23 @@ def parse_arguments(args=None):
         default=60.0,
         help="Timeout in seconds for LLM API calls",
     )
+    parser.add_argument(
+        "--save-index",
+        type=str,
+        default=None,
+        help="Optional file path or directory for saving the FAISS index and chunks",
+    )
+    parser.add_argument(
+        "--load-index",
+        type=str,
+        default=None,
+        help="Optional file path or directory for loading a saved FAISS index",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable detailed debug logging",
+    )
     return parser.parse_args(args)
 
 
@@ -75,25 +92,33 @@ def run_pipeline(args) -> str:
     if not api_key:
         raise ValueError("OPENAI_API_KEY environment variable is not set. Please set it before running.")
 
-    if not os.path.exists(args.pdf):
-        raise FileNotFoundError(f"Specified PDF file does not exist: {args.pdf}")
+    if not args.pdf and not args.load_index:
+        raise ValueError("Provide --pdf or --load-index to run the pipeline.")
 
-    logger.info("Processing document: %s", args.pdf)
-
-    # 1. Ingestion
-    logger.info("[1/3] Extracting and chunking PDF...")
-    chunks = ingest_pdf(args.pdf)
-    if not chunks:
-        raise ValueError(
-            f"No readable text chunks could be extracted from '{args.pdf}'. "
-            "Ensure the PDF contains selectable text."
-        )
-    logger.info("Extracted %d semantic chunks.", len(chunks))
-
-    # 2. Vector indexing
-    logger.info("[2/3] Building vector index...")
     retriever = Retriever(api_key=api_key)
-    retriever.build_index(chunks)
+    if args.load_index:
+        logger.info("Loading vector index from: %s", args.load_index)
+        retriever.load_index(args.load_index)
+    else:
+        if not os.path.exists(args.pdf):
+            raise FileNotFoundError(f"Specified PDF file does not exist: {args.pdf}")
+
+        logger.info("Processing document: %s", args.pdf)
+        logger.info("[1/3] Extracting and chunking PDF...")
+        chunks = ingest_pdf(args.pdf)
+        if not chunks:
+            raise ValueError(
+                f"No readable text chunks could be extracted from '{args.pdf}'. "
+                "Ensure the PDF contains selectable text."
+            )
+        logger.info("Extracted %d semantic chunks.", len(chunks))
+
+        logger.info("[2/3] Building vector index...")
+        retriever.build_index(chunks)
+
+    if args.save_index:
+        logger.info("Saving vector index to: %s", args.save_index)
+        retriever.save_index(args.save_index)
 
     # 3. Generation
     logger.info("[3/3] Generating %s using model %s...", args.mode, args.model)
@@ -137,15 +162,21 @@ def main(argv=None):
     """Load configuration, parse CLI arguments, and run the pipeline."""
     load_dotenv()
     args = parse_arguments(argv)
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s" if args.verbose else "[%(levelname)s] %(message)s",
+        force=True,
+    )
 
     try:
         output = run_pipeline(args)
         print("\n" + output)
+        return 0
     except Exception as e:
         logger.error("Pipeline execution failed: %s", e)
-        sys.exit(1)
+        return 1
 
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

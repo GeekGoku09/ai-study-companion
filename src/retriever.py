@@ -1,4 +1,5 @@
 import faiss
+import json
 import logging
 import os
 import numpy as np
@@ -110,18 +111,49 @@ class Retriever:
         return retrieved_chunks
 
     def save_index(self, index_path: str) -> None:
-        """Persists the FAISS index to disk."""
+        """Persist the FAISS index and chunk metadata to a file path or directory."""
         if self.index is None:
             raise VectorIndexError("No index to save.")
-        dir_path = os.path.dirname(index_path)
-        if dir_path:
-            os.makedirs(dir_path, exist_ok=True)
-        faiss.write_index(self.index, index_path)
+        index_file, chunks_file = self._index_paths(index_path)
+        index_dir = os.path.dirname(index_file)
+        if index_dir:
+            os.makedirs(index_dir, exist_ok=True)
+        faiss.write_index(self.index, index_file)
+        with open(chunks_file, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "model": self.model,
+                    "dimension": self.dimension,
+                    "chunks": [chunk.model_dump() for chunk in self.chunks],
+                },
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
 
-    def load_index(self, index_path: str, chunks: List[DocumentChunk]) -> None:
-        """Loads a persisted FAISS index and associates it with document chunks."""
-        if not os.path.exists(index_path):
-            raise FileNotFoundError(f"FAISS index file not found at: {index_path}")
-        self.index = faiss.read_index(index_path)
-        self.chunks = list(chunks)
+    @staticmethod
+    def _index_paths(path: str) -> tuple[str, str]:
+        if os.path.isdir(path) or not os.path.splitext(path)[1]:
+            return os.path.join(path, "index.faiss"), os.path.join(path, "chunks.json")
+        return path, f"{path}.chunks.json"
+
+    def load_index(self, index_path: str, chunks: Optional[List[DocumentChunk]] = None) -> None:
+        """Load an index and its chunks, or associate caller-supplied chunks with the index."""
+        index_file, chunks_file = self._index_paths(index_path)
+        if not os.path.exists(index_file):
+            raise FileNotFoundError(f"FAISS index file not found at: {index_file}")
+        self.index = faiss.read_index(index_file)
+        if chunks is None:
+            if not os.path.exists(chunks_file):
+                raise FileNotFoundError(f"Chunk metadata file not found at: {chunks_file}")
+            with open(chunks_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.model = data.get("model", self.model)
+            self.chunks = [DocumentChunk(**item) for item in data.get("chunks", [])]
+        else:
+            self.chunks = list(chunks)
         self.dimension = self.index.d
+        if self.index.ntotal != len(self.chunks):
+            raise VectorIndexError(
+                f"Index contains {self.index.ntotal} vectors but {len(self.chunks)} chunks were loaded."
+            )

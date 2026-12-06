@@ -176,7 +176,7 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
                 )
             current_parts = [chunk.content]
             current_tokens = tokens_new
-            current_metadata = chunk.metadata
+            current_metadata = dict(chunk.metadata)
         else:
             current_parts.append(chunk.content)
             current_tokens += tokens_new
@@ -185,7 +185,7 @@ def semantic_chunking(chunks: List[DocumentChunk], max_tokens: int = 500) -> Lis
     if current_parts:
         refined_chunks.append(DocumentChunk(
             content="\n\n".join(current_parts).strip(),
-            metadata=current_metadata
+            metadata=dict(current_metadata)
         ))
 
     return refined_chunks

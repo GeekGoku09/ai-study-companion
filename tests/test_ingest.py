@@ -1,5 +1,4 @@
 import unittest
-import tempfile
 from unittest.mock import MagicMock, patch
 from pypdf.errors import PdfReadError
 from src.ingest import extract_text_from_pdf, ingest_pdf, semantic_chunking

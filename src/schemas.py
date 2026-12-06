@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class DocumentChunk(BaseModel):
@@ -18,6 +18,21 @@ class DocumentChunk(BaseModel):
             raise ValueError("Chunk content cannot be empty or blank")
         return v
 
+
+class TopicSummary(BaseModel):
+    """Represents a summary for a specific topic."""
+
+    topic: str
+    summary: str
+
+    @field_validator("topic", "summary")
+    @classmethod
+    def fields_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Topic and summary fields cannot be blank")
+        return value
+
 class MCQ(BaseModel):
     """Represents a Multiple Choice Question."""
 
@@ -30,11 +45,15 @@ class MCQ(BaseModel):
     def validate_correct_answer(self) -> "MCQ":
         # Allow answer either by matching text or letter option (e.g. "A", "B", "C", "D")
         option_letters = ["A", "B", "C", "D"]
+        if len({option.strip().casefold() for option in self.options}) != len(self.options):
+            raise ValueError("MCQ options must be unique")
         valid_options = set(self.options)
         valid_keys = set(option_letters[:len(self.options)])
 
         ans = self.correct_answer.strip()
-        if ans not in valid_options and ans.upper() not in valid_keys:
+        if ans.upper() in valid_keys:
+            self.correct_answer = self.options[option_letters.index(ans.upper())]
+        elif ans not in valid_options:
             # Check if answer starts with "A) ... "
             matching_prefix = [opt for opt in self.options if opt.strip() == ans or f"{ans})".lower() in opt.lower()]
             if not matching_prefix:
@@ -50,13 +69,6 @@ class MCQList(BaseModel):
 
     questions: list[MCQ]
 
-
-
-class TopicSummary(BaseModel):
-    """Represents a summary for a specific topic."""
-
-    topic: str
-    summary: str
 
 
 class SummaryResponse(BaseModel):

@@ -1,8 +1,7 @@
 import logging
 import os
 import re
-from typing import List, Union
-from pathlib import Path
+from typing import List
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 import tiktoken

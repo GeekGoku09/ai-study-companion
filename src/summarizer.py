@@ -2,14 +2,11 @@ import logging
 from typing import List
 from .schemas import DocumentChunk, SummaryResponse
 from .llm import LLMService
-from .schemas import DocumentChunk, SummaryResponse
 
 
 logger = logging.getLogger(__name__)
 
 
-
-logger = logging.getLogger(__name__)
 
 class Summarizer:
     """Generates grounded topic summaries from retrieved context chunks."""

@@ -44,6 +44,7 @@ class TestIngest(unittest.TestCase):
             extract_text_from_pdf("encrypted.pdf")
 
     def test_semantic_chunking(self):
+        # Each chunk is ~30 tokens (less than max_tokens=100)
         chunks = [
             DocumentChunk(content="Para 1" * 50, metadata={"page": 1}),
             DocumentChunk(content="Para 2" * 50, metadata={"page": 1}),
@@ -57,6 +58,15 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(len(refined_large), 2)
         self.assertIn("Para 1", refined_large[0].content)
         self.assertIn("Para 2", refined_large[0].content)
+
+    def test_semantic_chunking_preserves_oversized_paragraph(self):
+        huge_text = "Detailed engineering concept explanation. " * 200
+        oversized_chunk = DocumentChunk(content=huge_text, metadata={"page": 1, "chunk_id": "p1_c0"})
+
+        refined = semantic_chunking([oversized_chunk], max_tokens=100)
+        self.assertEqual(len(refined), 1)
+        self.assertEqual(refined[0].content, huge_text)
+        self.assertEqual(refined[0].metadata["page"], 1)
 
     def test_semantic_chunking_empty(self):
         self.assertEqual(semantic_chunking([]), [])
